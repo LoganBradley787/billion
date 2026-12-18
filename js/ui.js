@@ -132,10 +132,15 @@ function pause(){
     <div class="build"><div><h3>Weapons ${Object.keys(P.weapons).length}/${P.wslots}</h3>${ws}</div>
       <div><h3>Cards ${cardCount()}/${P.cslots}</h3>${cs||'<div class="bw dim">none yet</div>'}${tr?`<h3>Training</h3><div class="bw">${tr}</div>`:''}</div></div>
     <button class="go" data-act="resume">RESUME <small>[esc]</small></button><br>
-    <button class="ghost" data-act="quit">End run and bank ${cash(R.fp)}</button></div>`;
+    <button class="ghost" data-act="quit">End run and bank ${cash(R.fp)}</button>${touch?`<br><button class="ghost" data-tap="mute">Sound: <b>${save.mute?'off':'on'}</b></button>`:''}</div>`;
   ov.className='on';
 }
 function resume(){if(state==='pause'){state='play';ov.className='';renderTray()}}
+// M, and the pause screen's sound button on touch, which shows the setting
+function toggleMute(){
+  save.mute=!save.mute;persist();
+  const b=ov.querySelector('[data-tap="mute"] b');if(b)b.textContent=save.mute?'off':'on';
+}
 
 // ---------- input ----------
 function onAct(e){
@@ -161,6 +166,7 @@ function onTap(e){
   if(a==='pause')pause();
   else if(a==='reroll')reroll();
   else if(a==='ban')toggleBan();
+  else if(a==='mute')toggleMute();
 }
 for(const el of[pz,tray,ov])el.addEventListener('pointerup',onTap);
 addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&!touch){touch=true;showPz()}},true);
@@ -168,7 +174,7 @@ addEventListener('keydown',e=>{
   initAudio();keys[e.code]=true;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Tab'].includes(e.code))e.preventDefault();
   if(e.repeat)return;
-  if(e.code==='KeyM'){save.mute=!save.mute;persist()}
+  if(e.code==='KeyM')toggleMute();
   if(state==='hub'){if((e.code==='Space'||e.code==='Enter')&&performance.now()-hubAt>400)startRun()}
   else if(state==='secret'){if((e.code==='Space'||e.code==='Enter')&&performance.now()-hubAt>1500)collectSecret()}
   else if(state==='play'||state==='choice'){
