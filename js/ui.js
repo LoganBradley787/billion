@@ -26,14 +26,15 @@ function renderTray(){
   showPz();
   if(!R||!R.offer||(state!=='play'&&state!=='choice')){tray.className='';return}
   const head=R.queue[0],load=head.type==='loadout',more=R.queue.length-1;
-  const hints=[];
+  // on touch each key hint becomes a button, under the same rules
+  const hints=[],btn=(a,s)=>`<button class="ghost" data-tap="${a}">${s}</button>`;
   if(!load){
-    if(P.rerolls>0)hints.push('R reroll ('+P.rerolls+')');
-    if(P.banish>0)hints.push('B banish ('+P.banish+')');
-    if(state==='play')hints.push('hold Tab to slow time');
+    if(P.rerolls>0)hints.push(touch?btn('reroll','Reroll ('+P.rerolls+')'):'R reroll ('+P.rerolls+')');
+    if(P.banish>0)hints.push(touch?btn('ban','Banish ('+P.banish+')'):'B banish ('+P.banish+')');
+    if(state==='play'&&!touch)hints.push('hold Tab to slow time');
   }
   tray.innerHTML=`<div class="thead"><b>${R.banMode?'BANISH WHICH ONE?':head.title}</b>${more>0?`<span class="more">+${more} waiting</span>`:''}
-    <span class="tk">${hints.join(' · ')}</span></div>
+    <span class="${touch?'tb':'tk'}">${hints.join(touch?'':' · ')}</span></div>
     <div class="tcards">${R.offer.map((o,i)=>{const v=optView(o);
       return`<div class="tc ${v.cls||''}" data-act="pick" data-i="${i}"><div class="ic">${v.icon}</div>
         <div class="nm"><span class="k">${i+1}</span>${v.name}</div><div class="tg">${v.tag}</div>
@@ -158,6 +159,8 @@ function onTap(e){
   const el=e.target.closest('[data-tap]');if(!el||!el.contains(document.elementFromPoint(e.clientX,e.clientY)))return;
   const a=el.dataset.tap;tapT=e.timeStamp;
   if(a==='pause')pause();
+  else if(a==='reroll')reroll();
+  else if(a==='ban')toggleBan();
 }
 for(const el of[pz,tray,ov])el.addEventListener('pointerup',onTap);
 addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&!touch){touch=true;showPz()}},true);
