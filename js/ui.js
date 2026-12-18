@@ -38,6 +38,8 @@ function renderTray(){
 }
 
 // ---------- hub ----------
+// what a spice-gated unlock asks for; the first needs no spice at all, and spice has not been introduced yet
+const clearText=need=>need>1?'Clear spice '+(need-1):'Beat the final boss';
 function nextGoal(){
   let best=null;
   const scan=(set,kind)=>{for(const id in set){const d=set[id];if((d.unlock||0)>save.life&&(!best||d.unlock<best.at))best={at:d.unlock,text:d.icon+' '+d.name+' ('+kind+')'}}};
@@ -46,7 +48,7 @@ function nextGoal(){
   let need=99,names=[];
   const scan2=(list)=>{for(const d of list){const n=d.need||0;if(n>save.maxHeat){if(n<need){need=n;names=[]}if(n===need)names.push((d.icon?d.icon+' ':'')+d.name)}}};
   scan2(Object.values(CARDS));scan2(META);
-  if(names.length)return`Clear spice ${need-1} to unlock <b>${names.join(', ')}</b>`;
+  if(names.length)return`${clearText(need)} to unlock <b>${names.join(', ')}</b>`;
   return'Everything is unlocked. Only the spice ladder is left.';
 }
 // four equal segments between milestones, filled linearly inside each, so the bar means what it shows
@@ -80,7 +82,7 @@ function showHub(sum){
       const l=mlv(m.id),maxed=l>=m.max,c=metaCost(m),locked=save.maxHeat<(m.need||0);
       return`<div class="item${locked?' cant lock':maxed||save.bank<c?' cant':''}" data-act="buy" data-id="${m.id}">
         <div class="n"><span>${m.name}</span><span>${l}/${m.max>99?'∞':m.max}</span></div><div class="d">${m.desc}</div>
-        <div class="c">${locked?'Clear spice '+(m.need-1):maxed?'MAXED':cash(c)}</div></div>`}).join('')}</div>
+        <div class="c">${locked?clearText(m.need):maxed?'MAXED':cash(c)}</div></div>`}).join('')}</div>
     <div class="help">WASD or arrows to move · attacks are automatic · number keys take a pick · Esc pauses and shows your build · M mutes<br>
       Weapons take three mods and then evolve one of two ways. Most cards trade something away. Beat the final boss at ${clock(FINAL_AT)} to clear the run.<br>
       <a data-act="pausepick">Pause on level-up: <b>${save.pausePick?'on':'off'}</b></a> · <a data-act="reset">Reset all progress</a></div></div>`;
