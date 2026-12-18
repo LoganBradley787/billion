@@ -19,7 +19,11 @@ function optView(o){
   if(o.k==='card'){const c=CARDS[o.id],have=P.cards[o.id]||0;return{icon:c.icon,name:c.name,tag:have?'CARD · RANK '+(have+1):'CARD',desc:c.gain,cost:c.cost,cls:'cardk'}}
   const t=TRAIN[o.id];return{icon:t.icon,name:t.name,tag:'TRAINING',desc:t.desc,cls:'oc'};
 }
+// touch players get on-screen buttons for what is otherwise a key. Nothing shows until the first touch
+let touch=false,tapT=-1e4;
+const pz=document.getElementById('pz'),showPz=()=>{pz.hidden=!touch||state!=='play'};
 function renderTray(){
+  showPz();
   if(!R||!R.offer||(state!=='play'&&state!=='choice')){tray.className='';return}
   const head=R.queue[0],load=head.type==='loadout',more=R.queue.length-1;
   const hints=[];
@@ -134,6 +138,8 @@ function resume(){if(state==='pause'){state='play';ov.className='';renderTray()}
 
 // ---------- input ----------
 function onAct(e){
+  // the click that trails a touch button's pointerup: the tray has been redrawn, so it could land on a card
+  if(e.timeStamp-tapT<500)return;
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act;
   if(a==='pick')takePick(+el.dataset.i);
@@ -147,6 +153,14 @@ function onAct(e){
   else if(a==='quit'){state='dying';endRun()}
 }
 ov.addEventListener('click',onAct);tray.addEventListener('click',onAct);
+// the touch buttons act on pointerup, not click: while one finger steers, a second finger's tap never becomes a click
+function onTap(e){
+  const el=e.target.closest('[data-tap]');if(!el||!el.contains(document.elementFromPoint(e.clientX,e.clientY)))return;
+  const a=el.dataset.tap;tapT=e.timeStamp;
+  if(a==='pause')pause();
+}
+for(const el of[pz,tray,ov])el.addEventListener('pointerup',onTap);
+addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&!touch){touch=true;showPz()}},true);
 addEventListener('keydown',e=>{
   initAudio();keys[e.code]=true;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Tab'].includes(e.code))e.preventDefault();

@@ -87,12 +87,17 @@ button{font-family:inherit}
 .tc.el-poison{border-color:#b6ff5d}.tc.el-poison .tg{color:#b6ff5d}
 .tc.el-shock{border-color:#ffe95d}.tc.el-shock .tg{color:#ffe95d}
 #tray.ban .tc{border-color:#ff5d73;border-style:dashed}
+#pz{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(96px + env(safe-area-inset-top));z-index:6;width:44px;height:44px;margin:0;padding:0;touch-action:none}
+#pz::before{content:'';display:block;margin:auto;width:5px;height:16px;border:solid #e8ecff;border-width:0 5px}
+[data-tap]:hover{border-color:#3a4275}
+@media(min-width:640px){#pz{top:calc(40px + env(safe-area-inset-top))}}
 @media(max-width:700px){.build{grid-template-columns:1fr}.tc{width:150px}h1{font-size:48px}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="tray"></div>
+<button id="pz" class="ghost" data-tap="pause" aria-label="Pause" hidden></button>
 <div id="ov"></div>
 <script src="js/data.js"></script>
 <script src="js/core.js"></script>
