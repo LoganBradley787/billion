@@ -28,11 +28,12 @@ const save=freshSave();
 try{Object.assign(save,JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'))}catch(e){}
 const storeLocal=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}};
 // when served by server.js the save also lives in save.json on disk, so it follows you
-// across browsers and devices; localStorage alone is the fallback
+// across browsers and devices; localStorage alone is the fallback. Other hosts have no save
+// route, so nothing is sent until the first load from the server has worked
 const REMOTE=location.protocol.startsWith('http');
-let pushT=0;
+let pushT=0,remoteOk=false;
 function pushSave(){
-  if(!REMOTE)return;
+  if(!remoteOk)return;
   clearTimeout(pushT);
   pushT=setTimeout(()=>{fetch('save',{method:'PUT',body:JSON.stringify(save)}).catch(()=>{})},300);
 }

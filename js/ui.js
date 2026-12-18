@@ -458,6 +458,7 @@ function frame(now){
 newRun();showHub();requestAnimationFrame(frame);
 if(REMOTE)fetch('save').then(r=>r.ok?r.json():null).then(d=>{
   if(!d)return;
+  remoteOk=true;
   const dr=d.rev===undefined?-1:d.rev,lr=save.rev||0;
   if(dr>lr||(dr===lr&&(d.life||0)>=save.life)){Object.assign(save,d);storeLocal();if(state==='hub')showHub(lastSum)}
   else pushSave();
