@@ -20,7 +20,7 @@ function optView(o){
   const t=TRAIN[o.id];return{icon:t.icon,name:t.name,tag:'TRAINING',desc:t.desc,cls:'oc'};
 }
 // touch players get on-screen buttons for what is otherwise a key. Nothing shows until the first touch
-let touch=false,tapT=-1e4;
+let touch=false,slowId=null,tapT=-1e4;
 const pz=document.getElementById('pz'),showPz=()=>{pz.hidden=!touch||state!=='play'};
 function renderTray(){
   showPz();
@@ -31,7 +31,7 @@ function renderTray(){
   if(!load){
     if(P.rerolls>0)hints.push(touch?btn('reroll','Reroll ('+P.rerolls+')'):'R reroll ('+P.rerolls+')');
     if(P.banish>0)hints.push(touch?btn('ban','Banish ('+P.banish+')'):'B banish ('+P.banish+')');
-    if(state==='play'&&!touch)hints.push('hold Tab to slow time');
+    if(state==='play')hints.push(touch?btn('slow','Hold to slow'):'hold Tab to slow time');
   }
   tray.innerHTML=`<div class="thead"><b>${R.banMode?'BANISH WHICH ONE?':head.title}</b>${more>0?`<span class="more">+${more} waiting</span>`:''}
     <span class="${touch?'tb':'tk'}">${hints.join(touch?'':' · ')}</span></div>
@@ -39,7 +39,7 @@ function renderTray(){
       return`<div class="tc ${v.cls||''}" data-act="pick" data-i="${i}"><div class="ic">${v.icon}</div>
         <div class="nm"><span class="k">${i+1}</span>${v.name}</div><div class="tg">${v.tag}</div>
         <div class="ds">${v.desc}</div>${v.cost?`<div class="ct">${v.cost}</div>`:''}</div>`}).join('')}</div>`;
-  tray.className='on'+(state==='choice'?' modal':'')+(R.banMode?' ban':'');
+  tray.className='on'+(state==='choice'?' modal':'')+(R.banMode?' ban':'')+(slowId!==null?' slow':'');
 }
 
 // ---------- hub ----------
@@ -193,6 +193,13 @@ cv.addEventListener('pointermove',e=>{
 });
 const joyEnd=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0}};
 cv.addEventListener('pointerup',joyEnd);cv.addEventListener('pointercancel',joyEnd);
+// the tray's slow button is Tab for a finger: down while held. The tray keeps the pointer, since renderTray replaces the button
+tray.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('[data-tap="slow"]'))return;
+  slowId=e.pointerId;tray.setPointerCapture(slowId);keys.Tab=true;renderTray();
+});
+const slowEnd=e=>{if(e.pointerId===slowId){slowId=null;keys.Tab=false;renderTray()}};
+tray.addEventListener('pointerup',slowEnd);tray.addEventListener('pointercancel',slowEnd);
 
 // ---------- render ----------
 function poly(x,y,r,n,rot){
