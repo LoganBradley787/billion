@@ -73,7 +73,7 @@ function showHub(sum){
     <div class="ticks">${pr.labels.map(l=>`<i>${l}</i>`).join('')}</div>
     <div class="next">${nextGoal()}</div>
     ${save.maxHeat>0?`<div class="heat">🌶️ Spice <button class="ghost sm" data-act="heat" data-d="-1">◀</button><b>${save.heat}</b><button class="ghost sm" data-act="heat" data-d="1">▶</button>
-      <span>enemy health ×${fmt(Math.pow(SPICE_HP,save.heat))} · fun points ×${fmt(Math.pow(SPICE_FP,save.heat))}</span></div>`:''}
+      <span>enemy health ×${+Math.pow(SPICE_HP,save.heat).toFixed(2)} · fun points ×${fmt(Math.pow(SPICE_FP,save.heat))}</span></div>`:''}
     <div class="row"><button class="go" data-act="go">${save.runs?'RUN AGAIN':'PLAY'} <small>[space]</small></button>
       <div class="bank">Bank: <b>${cash(save.bank)}</b></div></div>
     <div class="shop">${META.map(m=>{
