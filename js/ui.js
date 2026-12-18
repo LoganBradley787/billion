@@ -8,7 +8,7 @@ function optView(o){
   if(o.k==='w'){const d=WEAPONS[o.id];return{icon:d.icon,name:d.name,tag:'NEW WEAPON · '+d.role.toUpperCase(),desc:d.desc,cls:'neww'}}
   if(o.k==='rank'){
     const w=P.weapons[o.id],note=(RANK_NOTE[o.id]||[])[w.rank-1]||'';
-    return{icon:WEAPONS[o.id].icon,name:weaponName(w),tag:'RANK '+w.rank+' → '+(w.rank+1),desc:(w.rank===1?'+50% damage. ':'+40% damage. ')+note};
+    return{icon:WEAPONS[o.id].icon,name:weaponName(w),tag:'RANK '+w.rank+' → '+(w.rank+1),desc:'+'+Math.round((RANK_DM[w.rank]/RANK_DM[w.rank-1]-1)*100)+'% damage. '+note};
   }
   if(o.k==='mod'){
     const M=MODS[o.m],w=P.weapons[o.id];
